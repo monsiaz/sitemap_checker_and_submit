@@ -1,37 +1,52 @@
-# 🕸️ Sitemap Inspector & Submitter — Google Search Console API
+# sitemap_checker_and_submit
 
-A Python script to **inspect, validate, and resubmit sitemaps** listed in a sitemap index, using the Google Search Console API.
+One-off Python script from 2025 that reads a sitemap index, asks the Google Search Console API for the state of each child sitemap, resubmits those with errors or still pending, and writes a CSV report.
 
-Built for SEO engineers, devops, and web teams who need automated insight into their sitemap structure and proactive handling of broken or pending sitemaps.
+Page: https://sitemap-checker.azcode.tech
 
----
+## Input and output
 
-## 🚀 Features
+Input: four constants at the top of `sitemap_checker.py`.
 
-- Fetches and parses any sitemap index (XML)
-- Checks each child sitemap using the GSC API
-- Displays:
-  - Last submitted & downloaded dates
-  - Errors, warnings, pending status
-  - Number of discovered URLs
-- Automatically "pings" (submits) broken or pending sitemaps
-- Generates a complete CSV report (`sitemap_report.csv`)
+- `SERVICE_ACCOUNT_FILE`: path to a Google service account JSON key
+- `SITE_URL`: the Search Console property, for example `sc-domain:example.com`
+- `SITEMAP_INDEX_URL`: URL of the sitemap index (XML)
+- `CSV_OUTPUT`: report path, default `sitemap_report.csv`
 
----
+Output: one CSV row per child sitemap, and a log of each check on the console.
 
-## 🛠️ Requirements
+## Stack and requirements
 
-- Python 3.7+
-- A valid **Google Search Console Service Account**
-- The site must be added and verified in your GSC account
+- Python 3 (checked with 3.9)
+- `requests`, `google-api-python-client`, `google-auth`
+- Google Search Console API, scope `https://www.googleapis.com/auth/webmasters`
+- A service account added as a user of the Search Console property
 
----
-
-## 📦 Installation
-
-Clone the repository and install dependencies:
+## Run
 
 ```bash
-git clone https://github.com/your-org/sitemap-monitor.git
-cd sitemap-monitor
 pip install -r requirements.txt
+# set the four constants in sitemap_checker.py, then
+python sitemap_checker.py
+```
+
+## Result
+
+Columns of the report, with one example row:
+
+```
+sitemap_url,last_submitted,last_downloaded,errors,warnings,is_pending,discovered_urls,ping_attempted,ping_status,sitemap_status
+https://example.com/sitemap/pages-1.xml,2025-03-28T11:30:22.524Z,2025-03-28T11:30:24.009Z,0,0,False,19,No,Not needed,OK
+```
+
+`discovered_urls` is the number of web URLs submitted in the sitemap, as Search Console reports it. `sitemap_status` is `OK`, `Submitted`, `Submission error` or `API error`.
+
+## Limits
+
+- No command-line arguments: the key path, the property and the sitemap index are hard-coded and still hold the values of the original run. Change them before running.
+- The script reads one level of sitemap index. It does not open the child sitemaps or check their URLs.
+- Search Console API quotas apply to the service account's project.
+
+## Licence
+
+MIT, see `LICENSE`.
